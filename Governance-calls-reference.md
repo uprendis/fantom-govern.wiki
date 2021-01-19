@@ -54,16 +54,30 @@ gov.vote(delegatedTo, proposalID, {from: voter});
 
 Create a proposal using a proposal contract.
 
-User should deploy a proposal contract before calling the method.
+Each proposal creation will require a cost (called fee), which is a contract instant.
+50% of the proposal fee is burnt, 40% is rewarded to a task handler, 10% is rewarded to a task eraser.
 
 ```javascript
-gov.createProposal(proposalContractAddress, {from: sender, value: proposalCreationFee});
+// Artifacts of the proposal contract
+proposalAbi = JSON.parse('ABI_HERE');
+proposalBin = '0xBYTECODE_HERE';
+// Create new proposal contract
+proposal = web3.ftm.contract(proposalAbi).new(proposal_parameters_here, { from: account, data: proposalBin });
+// wait until transaction is confirmed and the contract has received its address
+proposal.address;
+// Create proposal, transfering proposal fee during this operation
+// The call will revert if proposal verification fails
+proposalFee = gov.proposalFee();
+gov.createProposal(proposal.address, {from: account, value: proposalFee});
+// Find your proposal ID
+id = gov.lastProposalID();
+// Ensure that id points to your proposal
+gov.proposalParams(id);
 ```
 
-After the call, proposal ID may retrived with `gov.lastProposalID()`. There might be multiple proposals
-deployed at the same time, thus double-check the proposal ID by comparing its parameters: `gov.proposalParams(id)`.
-
-50% of the proposal fee is burnt, 40% is rewarded to a task handler, 10% is rewarded to a task eraser.
+After the call, proposal ID may retrieved with `gov.lastProposalID()`. There might be multiple proposals
+deployed at the same time, thus double-check the proposal ID by matching its parameters with your arguments: `gov.proposalParams(id)`.
+If parameters do not match, check higher or lower proposal IDs.
 
 #### Checks
 - Proposal parameters and proposal contract passed the verification
