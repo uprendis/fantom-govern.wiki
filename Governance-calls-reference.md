@@ -85,11 +85,22 @@ If parameters do not match, check higher or lower proposal IDs.
 
 ### Cancel a proposal
 
-Canceles a proposal if it has no votes.
+Cancels a proposal if it has no votes.
 
 The call doesn't refund proposal fee.
 
-The call must be called by the proposal contract. Look up proposal cancellation interface of your proposal contract.
+The governance contract allowes proposal cancellation only if it's called by the proposal contract.
+
+Cancellation of a proposal which implements the Cancelable interface:
+```javascript
+// ABI of the proposal
+proposalAbi = JSON.parse('ABI_HERE');
+
+proposalAddress = gov.proposalParams(proposalID)[6];
+proposal = web3.ftm.contract(proposalAbi).at(proposalAddress);
+
+proposal.cancel(proposalID, gov.address, {from: proposalCreator});
+```
 
 #### Checks
 - Proposal exists
